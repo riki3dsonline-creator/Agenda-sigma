@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda della Settimana</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#C4674A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --paper: #FAF6EF;
+  --card: #FFFFFF;
+  --ink: #2B2620;
+  --ink-soft: #6B6354;
+  --terra: #C4674A;
+  --terra-soft: #E8C4B5;
+  --terra-pale: #FDF0EB;
+  --sage: #7A8B6F;
+  --sage-pale: #EAF0E7;
+  --line: #D9D2C4;
+  --line-soft: #EDEADE;
+  --today-bg: #F9E8E4;
+  --today-border: #E8B4A8;
+  --today-section-bg: #FDF1EE;
+  --highlight-yellow: #FFF3B0;
+  --highlight-yellow-border: #E8C94A;
+  --highlight-blue: #D6EAF8;
+  --highlight-blue-border: #7FB3D3;
+  --highlight-green: #D5F0DC;
+  --highlight-green-border: #82C992;
+  --highlight-pink: #FADADD;
+  --highlight-pink-border: #E8929A;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══ HEADER ═══ */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 18px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Navigazione settimane cliccabile */
+.week-nav-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.week-range {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
+
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.today-pill {
+  background: var(--card);
+  border: 1.5px solid var(--terra);
+  color: var(--terra);
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 0.73rem;
+  padding: 6px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.today-pill:hover { background: var(--terra); color: #fff; }
+.today-pill:disabled { border-color: var(--line); color: var(--line); background: none; cursor: default; }
+
+.reset-btn {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.7rem;
+  padding: 6px 10px;
+  border-radius: 18px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.reset-btn:hover { border-color: var(--terra); color: var(--terra); }
+
+/* ═══ SCROLL VERTICALE — un giorno per sezione ═══ */
+.days-list {
+  padding: 0 12px 80px;
+}
+
+.day-section {
+  padding: 20px 0 10px;
+  border-bottom: 1px solid var(--line-soft);
+  scroll-margin-top: 72px; /* altezza header sticky */
+}
+
+.day-section:last-child { border-bottom: none; }
+
+.day-section.is-today {
+  background: var(--today-section-bg);
+  border-radius: 12px;
+  margin: 8px -8px;
+  padding-left: 12px;
+  padding-right: 12px;
+  border-bottom: none;
+  border: 1.5px solid var(--today-border);
+}
+
+.day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding: 0 4px;
+}
+
+.day-label { display: flex; align-items: baseline; gap: 8px; }
+
+.today-tag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--terra);
+  background: var(--terra-pale);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.day-name {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.day-section.is-today .day-name { font-size: 1.35rem; }
+
+.day-date {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+/* ═══ IMPEGNI ═══ */
+.items { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+
+.empty-hint {
+  font-size: 0.78rem;
+  color: var(--line);
+  font-style: italic;
+  padding: 10px 6px;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 10px;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  position: relative;
+  animation: fadeIn .18s ease;
+  transition: background .15s, border-color .15s;
+}
+
+.day-section.is-today .item { background: var(--today-bg); border-color: var(--today-border); }
+
+/* evidenziazioni */
+.item.hl-yellow { background: var(--highlight-yellow) !important; border-color: var(--highlight-yellow-border) !important; }
+.item.hl-blue   { background: var(--highlight-blue)   !important; border-color: var(--highlight-blue-border)   !important; }
+.item.hl-green  { background: var(--highlight-green)  !important; border-color: var(--highlight-green-border)  !important; }
+.item.hl-pink   { background: var(--highlight-pink)   !important; border-color: var(--highlight-pink-border)   !important; }
+
+@keyframes fadeIn { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:translateY(0); } }
+
+.item-check {
+  width: 17px; height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-soft);
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+  padding: 0;
+  transition: all .15s;
+}
+.item-check:hover { border-color: var(--sage); }
+.item.done .item-check { background: var(--sage); border-color: var(--sage); }
+
+.item-body { flex: 1; min-width: 0; }
+
+.item-time-tag {
+  display: inline-block;
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--terra);
+  background: var(--terra-pale);
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-bottom: 3px;
+  letter-spacing: .02em;
+}
+.item.done .item-time-tag { color: var(--ink-soft); background: var(--line-soft); }
+
+.item-text {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  word-break: break-word;
+  position: relative;
+  display: block;
+}
+.item.done .item-text { color: var(--ink-soft); }
+.item.done .item-text::after {
+  content: '';
+  position: absolute;
+  left: -2px; right: -2px; top: 50%;
+  height: 1.5px;
+  background: var(--terra);
+  transform: rotate(-1.5deg);
+  opacity: .7;
+}
+
+/* tasto evidenzia — appare solo su hover */
+.item-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.item:hover .item-actions { opacity: 1; }
+/* su touch (niente hover persistente) sempre visibili */
+@media (hover: none) { .item-actions { opacity: 1; } }
+
+.hl-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 3px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .12s;
+}
+.hl-btn:hover { background: rgba(0,0,0,.07); }
+.hl-btn svg { width: 18px; height: 18px; }
+
+.item-del {
+  background: none; border: none;
+  color: var(--line);
+  cursor: pointer; font-size: 1rem;
+  padding: 2px 3px;
+  transition: color .15s;
+  flex-shrink: 0;
+}
+.item-del:hover { color: var(--terra); }
+
+/* ═══ FORM AGGIUNGI ═══ */
+.add-form { display: flex; flex-direction: column; gap: 6px; padding: 0 4px; }
+
+.add-row { display: flex; gap: 6px; align-items: stretch; }
+
+.add-text {
+  flex: 1; min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  background: var(--card);
+  color: var(--ink);
+}
+.add-text:focus { outline: none; border-color: var(--terra); }
+.add-text.listening { border-color: var(--terra); background: #FFF9F5; }
+
+.time-trigger {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 8px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color .15s, color .15s, background .15s;
+  text-align: center;
+  min-width: 62px;
+}
+.time-trigger.has-time { color: var(--terra); border-color: var(--terra-soft); background: var(--terra-pale); font-weight: 700; }
+.time-trigger:hover { border-color: var(--terra); }
+
+.mic-btn {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 8px;
+  width: 36px; flex-shrink: 0;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s;
+}
+.mic-btn:hover { background: var(--terra); }
+.mic-btn svg { width: 14px; height: 14px; }
+.mic-btn.recording { background: var(--terra); animation: pulse 1.4s infinite; }
+.mic-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(196,103,74,.5); }
+  50%      { box-shadow: 0 0 0 6px rgba(196,103,74,0); }
+}
+
+.add-btn {
+  flex: 1;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background .15s;
+}
+.add-btn:hover { background: var(--terra); }
+
+/* ═══ HIGHLIGHT POPOVER ═══ */
+.hl-popover {
+  position: absolute;
+  top: -42px;
+  left: 30px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: flex;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  z-index: 50;
+  animation: fadeIn .15s ease;
+}
+
+.hl-dot {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform .12s;
+}
+.hl-dot:hover { transform: scale(1.18); }
+.hl-dot.none   { background: var(--line-soft); border-color: var(--line); }
+.hl-dot.yellow { background: var(--highlight-yellow); border-color: var(--highlight-yellow-border); }
+.hl-dot.blue   { background: var(--highlight-blue);   border-color: var(--highlight-blue-border); }
+.hl-dot.green  { background: var(--highlight-green);  border-color: var(--highlight-green-border); }
+.hl-dot.pink   { background: var(--highlight-pink);   border-color: var(--highlight-pink-border); }
+
+/* ═══ DRUM PICKER ═══ */
+.drum-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.42);
+  z-index: 200;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.drum-sheet {
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  width: 100%; max-width: 420px;
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+  animation: slideUp .22s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+.drum-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 20px 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.drum-cancel { background: none; border: none; color: var(--ink-soft); font-family: 'Inter', sans-serif; font-size: .9rem; cursor: pointer; padding: 4px 0; }
+.drum-title  { font-family: 'Fraunces', serif; font-size: 1rem; font-weight: 600; }
+.drum-confirm { background: none; border: none; color: var(--terra); font-family: 'Inter', sans-serif; font-size: .9rem; font-weight: 700; cursor: pointer; padding: 4px 0; }
+
+.drum-body {
+  display: flex; justify-content: center; align-items: center;
+  padding: 10px 0 18px;
+  position: relative; user-select: none;
+}
+.drum-body::before, .drum-body::after {
+  content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+  width: 160px; height: 1px; background: var(--terra-soft); pointer-events: none; z-index: 2;
+}
+.drum-body::before { top: calc(10px + 44px * 2); }
+.drum-body::after  { top: calc(10px + 44px * 3); }
+
+.drum-colon { font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 600; padding: 0 4px; z-index: 3; }
+
+.drum-col {
+  width: 72px;
+  height: calc(44px * 5);
+  overflow: hidden;
+  position: relative;
+  cursor: ns-resize;
+}
+.drum-col::before, .drum-col::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 44px; z-index: 3; pointer-events: none;
+}
+.drum-col::before { top: 0;    background: linear-gradient(to bottom, rgba(255,255,255,1), rgba(255,255,255,0)); }
+.drum-col::after  { bottom: 0; background: linear-gradient(to top,   rgba(255,255,255,1), rgba(255,255,255,0)); }
+
+.drum-track { will-change: transform; }
+
+.drum-item {
+  height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 1.25rem; font-weight: 500;
+  color: var(--ink-soft);
+  transition: color .12s, font-size .12s;
+}
+.drum-item.selected { color: var(--ink); font-size: 1.5rem; font-weight: 700; }
+
+/* ═══ MISC ═══ */
+button:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .item { animation: none; }
+  .mic-btn.recording { animation: none; }
+  .drum-sheet { animation: none; }
+}
+
+/* ═══ LAMPEGGIO impegni imminenti ═══ */
+@keyframes blinkRed {
+  0%,100% { background: #FFD6D0; border-color: #E05A48; box-shadow: 0 0 0 0 rgba(224,90,72,0); }
+  50%      { background: #FF9B8E; border-color: #C0392B; box-shadow: 0 0 2px 3px rgba(224,90,72,0.3); }
+}
+.item.imminent {
+  animation: blinkRed 1.2s ease-in-out infinite !important;
+}
+.item.imminent .item-time-tag {
+  background: #C0392B !important;
+  color: #fff !important;
+}
+
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Agenda</h1>
+    <div class="week-nav-label" id="weekNavLabel">
+      <span class="week-range" id="weekRange"></span>
+
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="today-pill" id="todayBtn">Torna a oggi</button>
+    <button class="reset-btn" id="resetBtn">Svuota</button>
+  </div>
+</div>
+
+<div class="days-list" id="daysList"></div>
+
+<!-- DRUM PICKER -->
+<div class="drum-overlay" id="drumOverlay" style="display:none">
+  <div class="drum-sheet">
+    <div class="drum-header">
+      <button class="drum-cancel" id="drumCancel">Annulla</button>
+      <span class="drum-title">Seleziona orario</span>
+      <button class="drum-confirm" id="drumConfirm">Fine</button>
+    </div>
+    <div class="drum-body">
+      <div class="drum-col" id="drumHours"><div class="drum-track" id="drumHoursTrack"></div></div>
+      <span class="drum-colon">:</span>
+      <div class="drum-col" id="drumMins"><div class="drum-track" id="drumMinsTrack"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─── Costanti ─── */
+const GIORNI      = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+const STORAGE_PRE = 'agenda-v4:';
+const HOURS = Array.from({length:24},(_,i)=>String(i).padStart(2,'0'));
+const MINS  = Array.from({length:60},(_,i)=>String(i).padStart(2,'0'));
+const ITEM_H = 44;
+const HIGHLIGHTS = ['none','yellow','blue','green','pink'];
+
+/* ─── Stato ─── */
+let weekOffset = 0;
+let state = {};
+let recognition = null;
+let isListening = false;
+let drumCallback = null;
+let openHlPopover = null; // chiude il popover evidenzia aperto
+
+/* ─── Date utils ─── */
+const today = new Date();
+const realMonday = getMonday(today);
+
+function getMonday(d) {
+  const dt = new Date(d);
+  const diff = dt.getDay()===0 ? -6 : 1-dt.getDay();
+  dt.setDate(dt.getDate()+diff); dt.setHours(0,0,0,0);
+  return dt;
+}
+function getWeekDates(offset) {
+  const base = new Date(realMonday);
+  base.setDate(realMonday.getDate()+offset*7);
+  return GIORNI.map((_,i)=>{ const d=new Date(base); d.setDate(base.getDate()+i); return d; });
+}
+function fmt(d) { return d.toLocaleDateString('it-IT',{day:'numeric',month:'short'}); }
+function sameDay(a,b) { return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(); }
+function weekKey(offset) {
+  const d=getWeekDates(offset)[0];
+  return `${STORAGE_PRE}${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+/* ─── Storage ─── */
+async function loadWeek(offset, scrollToToday=false) {
+  state={};
+  GIORNI.forEach((_,i)=>state[i]=[]);
+  try {
+    const r=await window.storage.get(weekKey(offset),false);
+    if(r?.value){const p=JSON.parse(r.value);GIORNI.forEach((_,i)=>{state[i]=Array.isArray(p[i])?p[i]:[];});}
+  } catch(_){}
+  renderHeader(offset);
+  renderDays(offset);
+  if(scrollToToday && offset===0){
+    setTimeout(()=>{
+      const el=document.getElementById('today-section');
+      if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+    },80);
+  }
+}
+async function save(offset) {
+  try{await window.storage.set(weekKey(offset),JSON.stringify(state),false);}catch(_){}
+}
+
+/* ─── Mutazioni ─── */
+function sortDay(i){
+  state[i].sort((a,b)=>{
+    if(!a.time&&!b.time)return 0;
+    if(!a.time)return 1;if(!b.time)return -1;
+    return a.time.localeCompare(b.time);
+  });
+}
+function addItem(i,text,time){
+  if(!text.trim())return;
+  state[i].push({id:uid(),text:text.trim(),time:time||'',done:false,hl:''});
+  sortDay(i); save(weekOffset); renderDays(weekOffset);
+}
+function toggleItem(i,id){ const it=state[i].find(x=>x.id===id);if(it)it.done=!it.done;save(weekOffset);renderDays(weekOffset); }
+function deleteItem(i,id){ state[i]=state[i].filter(x=>x.id!==id);save(weekOffset);renderDays(weekOffset); }
+function setHighlight(i,id,hl){
+  const it=state[i].find(x=>x.id===id);
+  if(it){it.hl=hl==='none'?'':hl;}
+  save(weekOffset);renderDays(weekOffset);
+}
+function clearAll(){ GIORNI.forEach((_,i)=>state[i]=[]);save(weekOffset);renderDays(weekOffset); }
+
+/* ─── Header ─── */
+function renderHeader(offset){
+  const dates=getWeekDates(offset);
+  document.getElementById('weekRange').textContent=`${fmt(dates[0])} — ${fmt(dates[6])}`;
+  document.getElementById('todayBtn').disabled=(offset===0);
+}
+
+/* ─── Render giorni ─── */
+function renderDays(offset){
+  const dates=getWeekDates(offset);
+  const todayIdx=offset===0?dates.findIndex(d=>sameDay(d,today)):-1;
+  const list=document.getElementById('daysList');
+  list.innerHTML='';
+
+  GIORNI.forEach((nome,i)=>{
+    const isToday=i===todayIdx;
+    const sec=document.createElement('div');
+    sec.className='day-section'+(isToday?' is-today':'');
+    if(isToday) sec.id='today-section';
+
+    /* intestazione */
+    const head=document.createElement('div');
+    head.className='day-head';
+    const lbl=document.createElement('div');
+    lbl.className='day-label';
+    if(isToday){const t=document.createElement('span');t.className='today-tag';t.textContent='Oggi';lbl.appendChild(t);}
+    const nm=document.createElement('span');nm.className='day-name';nm.textContent=nome;lbl.appendChild(nm);
+    const dt=document.createElement('span');dt.className='day-date';dt.textContent=fmt(dates[i]);
+    head.appendChild(lbl);head.appendChild(dt);
+    sec.appendChild(head);
+
+    /* lista impegni */
+    const items=document.createElement('div');
+    items.className='items';
+    if(!state[i].length){
+      const h=document.createElement('div');h.className='empty-hint';h.textContent='Niente in programma';items.appendChild(h);
+    } else {
+      state[i].forEach(item=>{
+        const row=document.createElement('div');
+        row.className='item'+(item.done?' done':'')+(item.hl?' hl-'+item.hl:'');
+
+        const chk=document.createElement('button');
+        chk.className='item-check';
+        chk.setAttribute('aria-label',item.done?'Segna da fare':'Segna fatto');
+        chk.onclick=()=>toggleItem(i,item.id);
+
+        const body=document.createElement('div');
+        body.className='item-body';
+        if(item.time){
+          const tt=document.createElement('span');tt.className='item-time-tag';tt.textContent=item.time;body.appendChild(tt);
+          body.appendChild(document.createElement('br'));
+        }
+        const tx=document.createElement('span');tx.className='item-text';tx.textContent=item.text;body.appendChild(tx);
+
+        /* azioni: evidenzia + elimina */
+        const actions=document.createElement('div');
+        actions.className='item-actions';
+
+        const hlBtn=document.createElement('button');
+        hlBtn.className='hl-btn';
+        hlBtn.setAttribute('aria-label','Evidenzia');
+        hlBtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>`;
+        hlBtn.onclick=(e)=>{
+          e.stopPropagation();
+          if(openHlPopover){openHlPopover();if(openHlPopover&&openHlPopover._item===item.id)return;}
+          showHlPopover(row,i,item,hlBtn);
+        };
+
+        const del=document.createElement('button');
+        del.className='item-del';del.textContent='×';
+        del.setAttribute('aria-label','Elimina');
+        del.onclick=()=>deleteItem(i,item.id);
+
+        actions.appendChild(hlBtn);
+        /* ordine: check | hl-btn | testo | elimina */
+        row.appendChild(chk);row.appendChild(actions);row.appendChild(body);row.appendChild(del);
+        items.appendChild(row);
+      });
+    }
+    sec.appendChild(items);
+
+    /* form aggiungi */
+    sec.appendChild(makeAddForm(i));
+    list.appendChild(sec);
+  });
+  // controlla lampeggio dopo render
+  setTimeout(checkImminent, 60);
+}
+
+/* ─── Popover evidenzia ─── */
+function showHlPopover(rowEl, dayIdx, item, triggerBtn){
+  const pop=document.createElement('div');
+  pop.className='hl-popover';
+  pop._item=item.id;
+
+  const opts=[
+    {cls:'none',  label:'Nessuno'},
+    {cls:'yellow',label:'Giallo'},
+    {cls:'blue',  label:'Blu'},
+    {cls:'green', label:'Verde'},
+    {cls:'pink',  label:'Rosa'},
+  ];
+  opts.forEach(o=>{
+    const dot=document.createElement('button');
+    dot.className='hl-dot '+o.cls;
+    dot.title=o.label;
+    dot.onclick=(e)=>{
+      e.stopPropagation();
+      setHighlight(dayIdx,item.id,o.cls);
+      closePopover();
+    };
+    pop.appendChild(dot);
+  });
+
+  rowEl.style.position='relative';
+  rowEl.appendChild(pop);
+
+  function closePopover(){
+    if(pop.parentElement)pop.parentElement.removeChild(pop);
+    document.removeEventListener('click',outsideClick);
+    openHlPopover=null;
+  }
+  function outsideClick(e){
+    if(!pop.contains(e.target)&&e.target!==triggerBtn) closePopover();
+  }
+  setTimeout(()=>document.addEventListener('click',outsideClick),0);
+  openHlPopover=closePopover;
+  openHlPopover._item=item.id;
+}
+
+/* ─── Form aggiungi ─── */
+function makeAddForm(dayIdx){
+  const form=document.createElement('div');
+  form.className='add-form';
+
+  let pendingTime='';
+
+  const row1=document.createElement('div');
+  row1.className='add-row';
+
+  const timeTrigger=document.createElement('button');
+  timeTrigger.type='button';
+  timeTrigger.className='time-trigger';
+  timeTrigger.textContent='+ ora';
+  timeTrigger.addEventListener('click',()=>{
+    openDrumPicker(pendingTime,(chosen)=>{
+      pendingTime=chosen||'';
+      timeTrigger.textContent=pendingTime||'+ ora';
+      timeTrigger.classList.toggle('has-time',!!pendingTime);
+    });
+  });
+
+  const textIn=document.createElement('input');
+  textIn.type='text';textIn.className='add-text';textIn.placeholder='Aggiungi un impegno...';
+
+  const micBtn=makeMicBtn(dayIdx,textIn,()=>pendingTime);
+
+  row1.appendChild(timeTrigger);
+  row1.appendChild(textIn);
+  row1.appendChild(micBtn);
+
+  const row2=document.createElement('div');
+  row2.className='add-row';
+
+  const addBtn=document.createElement('button');
+  addBtn.type='button';addBtn.className='add-btn';addBtn.textContent='Aggiungi';
+
+  const submit=()=>{
+    addItem(dayIdx,textIn.value,pendingTime);
+    textIn.value='';pendingTime='';
+    timeTrigger.textContent='+ ora';
+    timeTrigger.classList.remove('has-time');
+    textIn.focus();
+  };
+  addBtn.onclick=submit;
+  textIn.addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
+
+  row2.appendChild(addBtn);
+  form.appendChild(row1);
+  form.appendChild(row2);
+  return form;
+}
+
+/* ─── Microfono ─── */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const srOk=!!SR;
+
+function makeMicBtn(dayIdx,textIn,getTime){
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='mic-btn';
+  btn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+    <line x1="12" y1="19" x2="12" y2="23"/>
+    <line x1="8" y1="23" x2="16" y2="23"/>
+  </svg>`;
+  if(!srOk){btn.disabled=true;btn.title='Vocale non supportato';return btn;}
+
+  btn.addEventListener('click',()=>{
+    if(isListening){
+      /* secondo click: ferma e lascia modificare il testo */
+      recognition&&recognition.stop();
+      return;
+    }
+    /* primo click: avvia riconoscimento */
+    recognition=new SR();
+    recognition.lang='it-IT';
+    recognition.interimResults=true;
+    recognition.continuous=true; /* continua ad ascoltare */
+    isListening=true;
+    btn.classList.add('recording');
+    textIn.classList.add('listening');
+    textIn.placeholder='Ti ascolto...';
+
+    recognition.onresult=e=>{
+      let fin='',intr='';
+      for(let k=0;k<e.results.length;k++){
+        if(e.results[k].isFinal) fin+=e.results[k][0].transcript;
+        else intr+=e.results[k][0].transcript;
+      }
+      textIn.value=(fin+intr).trim();
+    };
+    recognition.onerror=ev=>{
+      if(ev.error==='not-allowed')textIn.placeholder='Microfono non autorizzato';
+    };
+    recognition.onend=()=>{
+      isListening=false;
+      btn.classList.remove('recording');
+      textIn.classList.remove('listening');
+      textIn.placeholder='Aggiungi un impegno...';
+      /* NON aggiunge automaticamente — lascia all'utente modificare e premere Aggiungi */
+      textIn.focus();
+      const end=textIn.value.length;
+      textIn.setSelectionRange(end,end);
+    };
+    try{recognition.start();}
+    catch(_){isListening=false;btn.classList.remove('recording');textIn.classList.remove('listening');}
+  });
+  return btn;
+}
+
+/* ─── Drum picker ─── */
+function initDrum(colEl,trackEl,items,initSel){
+  colEl._items=items; colEl._sel=Math.max(0,Math.min(items.length-1,initSel));
+  trackEl.innerHTML='';
+  ['','', ...items, '',''].forEach((v,idx)=>{
+    const d=document.createElement('div');
+    d.className='drum-item';d.textContent=v;
+    trackEl.appendChild(d);
+  });
+  applyDrumPos(colEl,trackEl,colEl._sel,false);
+  attachDrumEvents(colEl,trackEl);
+}
+
+function applyDrumPos(col,track,sel,animated){
+  col._sel=Math.max(0,Math.min(col._items.length-1,sel));
+  track.style.transition=animated?'transform .2s cubic-bezier(.25,.8,.25,1)':'none';
+  track.style.transform=`translateY(${-col._sel*ITEM_H}px)`;
+  track.querySelectorAll('.drum-item').forEach((el,idx)=>{
+    el.classList.toggle('selected',idx===col._sel+2);
+  });
+}
+
+function attachDrumEvents(col,track){
+  const el=track.parentElement;
+  let sY=0,sSel=0,lY=0,vel=0,lT=0;
+
+  function start(y){sY=y;sSel=col._sel;lY=y;vel=0;lT=Date.now();track.style.transition='none';}
+  function move(y){
+    vel=(y-lY)/(Date.now()-lT+1)*16;lY=y;lT=Date.now();
+    const raw=sSel-(y-sY)/ITEM_H;
+    const cl=Math.max(0,Math.min(col._items.length-1,raw));
+    const ty=-(sSel*ITEM_H)+(y-sY);
+    track.style.transform=`translateY(${Math.max(-(col._items.length-1)*ITEM_H,Math.min(0,ty))}px)`;
+    track.querySelectorAll('.drum-item').forEach((e2,idx)=>{e2.classList.toggle('selected',idx===Math.round(cl)+2);});
+  }
+  function end(y){
+    const raw=sSel-((y-sY)+vel*8)/ITEM_H;
+    applyDrumPos(col,track,Math.round(raw),true);
+  }
+
+  el.addEventListener('mousedown',e=>{start(e.clientY);e.preventDefault();
+    const mm=e2=>move(e2.clientY);
+    const mu=e2=>{document.removeEventListener('mousemove',mm);document.removeEventListener('mouseup',mu);end(e2.clientY);};
+    document.addEventListener('mousemove',mm);document.addEventListener('mouseup',mu);
+  });
+  el.addEventListener('touchstart',e=>{start(e.touches[0].clientY);},{passive:true});
+  el.addEventListener('touchmove', e=>{move(e.touches[0].clientY);e.preventDefault();},{passive:false});
+  el.addEventListener('touchend',  e=>{end(e.changedTouches[0].clientY);});
+  el.addEventListener('wheel',e=>{e.preventDefault();applyDrumPos(col,track,col._sel+(e.deltaY>0?1:-1),true);},{passive:false});
+}
+
+function openDrumPicker(currentTime,cb){
+  let h=8,m=0;
+  if(currentTime){const[hh,mm]=currentTime.split(':');h=parseInt(hh)||0;m=parseInt(mm)||0;}
+  drumCallback=cb;
+  document.getElementById('drumOverlay').style.display='flex';
+  initDrum(document.getElementById('drumHours'),document.getElementById('drumHoursTrack'),HOURS,h);
+  initDrum(document.getElementById('drumMins'), document.getElementById('drumMinsTrack'), MINS, m);
+}
+
+document.getElementById('drumCancel').addEventListener('click',()=>{
+  document.getElementById('drumOverlay').style.display='none';
+  if(drumCallback)drumCallback(null);drumCallback=null;
+});
+document.getElementById('drumConfirm').addEventListener('click',()=>{
+  const hCol=document.getElementById('drumHours');
+  const mCol=document.getElementById('drumMins');
+  const time=`${HOURS[hCol._sel]}:${MINS[mCol._sel]}`;
+  document.getElementById('drumOverlay').style.display='none';
+  if(drumCallback)drumCallback(time);drumCallback=null;
+});
+document.getElementById('drumOverlay').addEventListener('click',e=>{
+  if(e.target===document.getElementById('drumOverlay'))document.getElementById('drumCancel').click();
+});
+
+
+/* ─── Swipe orizzontale per cambiare settimana ─── */
+(function(){
+  const el = document.getElementById('daysList');
+  let startX=0, startY=0, startT=0, locked=false;
+
+  function onTouchStart(e){
+    if(e.touches.length!==1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startT = Date.now();
+    locked = false;
+  }
+
+  function onTouchEnd(e){
+    if(locked) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    const dt = Date.now() - startT;
+    // Deve essere prevalentemente orizzontale, abbastanza veloce e lungo
+    if(Math.abs(dx) < 50) return;
+    if(Math.abs(dy) > Math.abs(dx)*0.7) return; // troppo verticale
+    if(dt > 500) return; // troppo lento
+    locked = true;
+    if(dx < 0){
+      // swipe sinistra → settimana successiva
+      weekOffset++;
+    } else {
+      // swipe destra → settimana precedente
+      weekOffset--;
+    }
+    loadWeek(weekOffset);
+  }
+
+  el.addEventListener('touchstart', onTouchStart, {passive:true});
+  el.addEventListener('touchend',   onTouchEnd,   {passive:true});
+
+  // Mouse drag su desktop (utile per testare)
+  let mStartX=0, mStartY=0, mDown=false;
+  el.addEventListener('mousedown', e=>{mStartX=e.clientX; mStartY=e.clientY; mDown=true;});
+  el.addEventListener('mouseup',   e=>{
+    if(!mDown) return; mDown=false;
+    const dx=e.clientX-mStartX, dy=e.clientY-mStartY;
+    if(Math.abs(dx)<80||Math.abs(dy)>Math.abs(dx)*0.7) return;
+    if(dx<0){weekOffset++;}else{weekOffset--;}
+    loadWeek(weekOffset);
+  });
+})();
+
+
+/* ─── Timer lampeggio impegni imminenti ─── */
+function checkImminent(){
+  const now = new Date();
+  // solo se siamo nella settimana corrente
+  if(weekOffset!==0) return;
+  const todayIdx = getWeekDates(0).findIndex(d=>sameDay(d,today));
+  if(todayIdx<0) return;
+
+  document.querySelectorAll('.item').forEach(rowEl=>{
+    const timeTag = rowEl.querySelector('.item-time-tag');
+    if(!timeTag) return;
+    const done = rowEl.classList.contains('done');
+    if(done){ rowEl.classList.remove('imminent'); return; }
+
+    const [hh,mm] = timeTag.textContent.trim().split(':').map(Number);
+    if(isNaN(hh)||isNaN(mm)) return;
+
+    const itemDate = new Date(now);
+    itemDate.setHours(hh,mm,0,0);
+    const diff = (itemDate - now) / 60000; // minuti mancanti
+    if(diff>=0 && diff<=30){
+      rowEl.classList.add('imminent');
+    } else {
+      rowEl.classList.remove('imminent');
+    }
+  });
+}
+// Controlla ogni 30 secondi
+setInterval(checkImminent, 30000);
+// Controlla anche dopo ogni render
+const _origRenderDays = renderDays;
+// patch: chiama checkImminent dopo renderDays
+
+/* ─── Nav ─── */
+
+document.getElementById('todayBtn').addEventListener('click',()=>{weekOffset=0;loadWeek(0,true);});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(confirm('Svuotare tutti gli impegni di questa settimana?'))clearAll();
+});
+
+/* Avvio */
+loadWeek(0,true);
+
+/* ─── Registra Service Worker (PWA) ─── */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js')
+    .then(()=>console.log('SW registrato'))
+    .catch(e=>console.log('SW errore:',e));
+}
+</script>
+</body>
+</html>
